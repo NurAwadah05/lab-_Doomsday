@@ -374,3 +374,139 @@ This demonstrates how directory enumeration can reveal hidden web resources cont
 
 <img width="865" height="467" alt="image" src="https://github.com/user-attachments/assets/3145366f-354a-4609-8792-dfc157e47dc3" />
 
+---
+
+## Step 15: Directory Enumeration on Port 80
+
+Gobuster was used to identify accessible and restricted directories on the main web server.
+
+**Command used:**
+
+```bash
+gobuster dir -u http://192.168.56.110 -w /usr/share/wordlists/dirb/common.txt --exclude-length 0
+```
+
+**Results:**
+
+| Directory | Status Code | Description |
+|---|---|---|
+| .htaccess | 403 | Forbidden |
+| .hta | 403 | Forbidden |
+| .htpasswd | 403 | Forbidden |
+| index.html | 200 | OK |
+| robots.txt | 200 | OK |
+| server-status | 403 | Forbidden |
+
+The directory enumeration successfully identified `robots.txt`, which was accessible on the main website.
+
+
+<img width="816" height="441" alt="image" src="https://github.com/user-attachments/assets/274ce5e9-0966-4402-95a5-cf118394dc3b" />
+
+
+## Step 16: Inspecting robots.txt
+
+The robots.txt file was inspected using curl to identify additional paths listed by the web server.
+
+**Command used:**
+
+```bash
+curl -i http://192.168.56.110/robots.txt
+```
+
+**Results:**
+
+| Information | Details |
+|---|---|
+| Target IP Address | 192.168.56.110 |
+| HTTP Status | 200 OK |
+| Web Server | Apache 2.4.29 (Ubuntu) |
+| File | robots.txt |
+| Content Type | text/plain |
+| Discovered Path | /nothingtoseehere |
+
+**Content of robots.txt:**
+
+```text
+User-agent: *
+Disallow: /nothingtoseehere
+```
+
+The robots.txt file revealed a disallowed path named `/nothingtoseehere`.
+
+This path was identified for further investigation.
+
+<img width="372" height="222" alt="image" src="https://github.com/user-attachments/assets/c4d3793a-d277-46ca-9500-f406e7945a48" />
+
+---
+## Step 18: Deep Directory Enumeration on Port 80
+
+A deeper directory enumeration was performed using Gobuster with the `directory-list-2.3-medium.txt` wordlist to identify additional hidden directories on the main web server.
+
+**Command used:**
+
+```bash
+gobuster dir -u http://192.168.56.110:80 -w /usr/share/wordlists/dirbuster/directory-list-2.3-medium.txt
+```
+
+**Results:**
+
+| Directory | Status Code | Description |
+|---|---|---|
+| /nick/ | 301 | Moved Permanently |
+| /staffblog/ | 301 | Moved Permanently |
+| /server-status | 403 | Forbidden |
+
+The enumeration successfully identified two additional directories, `/nick/` and `/staffblog/`.
+
+Both directories returned HTTP 301 responses, indicating redirection to their respective directory URLs.
+
+These directories were identified for further investigation as part of the CTF challenge.
+
+<img width="885" height="372" alt="image" src="https://github.com/user-attachments/assets/972a8353-89cf-4bbc-b4b3-3d8dc0a9fb05" />
+
+## Step 19: Staff Blog Directory Enumeration
+
+Accessed the `/staffblog/` directory and discovered an exposed document.
+
+**URL:**
+`http://192.168.56.110/staffblog/`
+
+**Discovered File:**
+- `CreedThoughts.doc`
+- File size: 14 KB
+- Last modified: 30 November 2020
+- 
+<img width="416" height="196" alt="image" src="https://github.com/user-attachments/assets/250334a4-f0c3-41fc-81cd-81eed7d3d8f4" />
+
+## Step 20: Identify the Downloaded Document
+
+Used the `file` command to identify the downloaded document.
+
+**Command:**
+`file CreedThoughts.doc 'CreedThoughts(1).doc'`
+
+**Result:**
+Both files were identified as Microsoft Word OLE Compound Document files.
+
+<img width="881" height="197" alt="image" src="https://github.com/user-attachments/assets/cd3443b4-bb8a-47b1-b4bf-773de7600159" />
+
+## Step 21: Extract Text from CreedThoughts.doc
+
+Used `strings` with the `-el` option to extract readable UTF-16LE text.
+
+**Command:**
+`strings -el CreedThoughts.doc`
+
+**Findings:**
+- Discovered Creed's blog entries.
+- Found a password-related hint stating that three digits were added to the end of a password.
+- Discovered Flag 3.
+
+**Flag 3:**
+`50f1ff7bc72bb24c0082be83a8b8c497`
+
+
+<img width="920" height="751" alt="image" src="https://github.com/user-attachments/assets/5d5aaf91-22e6-438e-81a3-cc76963740df" />
+
+<img width="932" height="325" alt="image" src="https://github.com/user-attachments/assets/5221913a-ae10-4b82-87bc-131b638bf5df" />
+
