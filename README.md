@@ -179,6 +179,7 @@ firefox http://192.168.56.110
 
 The website was successfully accessed and displayed the Dunder Mifflin Paper Company homepage with an "Under Construction" message.
 
+
 <img width="991" height="726" alt="Dunder Mifflin Website Homepage" src="https://github.com/user-attachments/assets/e7f6cb60-5b3c-42a8-9f71-2d47b0a791a9" />
 
 ---
@@ -205,6 +206,7 @@ curl -s http://192.168.56.110
 A long encoded string was discovered inside an HTML comment. Although the information was not visible on the webpage, it could be viewed through the HTML source code.
 
 This demonstrates that HTML comments should not be used to store sensitive information.
+
 
 <img width="898" height="288" alt="Hidden Encoded String in HTML Source" src="https://github.com/user-attachments/assets/33751eec-eedd-4136-974d-8ca2f8d2bc39" />
 
@@ -275,5 +277,100 @@ The encoded information was successfully converted into readable text, revealing
 
 <img width="1053" height="531" alt="Screenshot 2026-12-30 212808" src="https://github.com/user-attachments/assets/ee1a0969-ca1e-4ab0-b7e0-c30a54282d9c" />
 
+## Step 12: Web Service Inspection on Port 65533
+
+The web service running on port 65533 was accessed using Firefox in Kali Linux to inspect its accessibility.
+
+**URL used:**
+
+```text
+http://192.168.56.110:65533
+```
+
+**Results:**
+
+| Information | Details |
+|---|---|
+| Target IP Address | 192.168.56.110 |
+| Port | 65533 |
+| HTTP Status | 403 Forbidden |
+| Web Server | Apache 2.4.29 |
+| Operating System Indicated | Ubuntu |
+| Access Status | Restricted |
+
+The web server returned a 403 Forbidden response, indicating that the service was running but access to the requested resource was restricted.
+
+
+<img width="628" height="185" alt="image" src="https://github.com/user-attachments/assets/35f50cad-b090-4ba9-afb5-10e6e2d3edf9" />
+
 ---
+
+## Step 13: Directory Enumeration on Port 65533
+
+Gobuster was used to identify hidden directories on the web server running on port 65533.
+
+**Command used:**
+
+```bash
+gobuster dir -u http://192.168.56.110:65533 -w /usr/share/wordlists/dirbuster/directory-list-2.3-medium.txt
+```
+
+**Results:**
+
+| Directory | Status Code | Description |
+|---|---|---|
+| /secret/ | 301 | Moved Permanently |
+| /server-status | 403 | Forbidden |
+
+The directory enumeration successfully identified a hidden directory named `/secret/`.
+
+The HTTP 301 response indicated that the server redirected the request to the `/secret/` directory.
+
+**Finding:**
+
+The `/secret/` directory was identified for further investigation.
+
+
+<img width="883" height="367" alt="image" src="https://github.com/user-attachments/assets/4ce1e660-ead0-4f9e-8474-ca18ad6b0fbf" />
+
+
+## Step 14: Accessing the Secret Directory
+
+The hidden `/secret/` directory was accessed using the curl command to inspect its content and identify hidden information.
+
+**Command used:**
+
+```bash
+curl -i http://192.168.56.110:65533/secret/
+```
+
+**Results:**
+
+| Information | Details |
+|---|---|
+| Target IP Address | 192.168.56.110 |
+| Port | 65533 |
+| Directory | /secret/ |
+| HTTP Status | 200 OK |
+| Web Server | Apache 2.4.29 (Ubuntu) |
+| Content Type | text/html |
+| Flag | 0a9025f72493da059a26db3acb0e2c42 |
+| Status | Successfully Discovered |
+
+The server returned an HTTP 200 OK response, confirming that the directory was successfully accessed.
+
+The HTML response contained a congratulatory message, a Schrute Buck image and the second flag of the challenge.
+
+<img width="388" height="192" alt="image" src="https://github.com/user-attachments/assets/c9a922aa-a4b4-44e1-9f2c-50b67b0944c0" />
+
+**Flag 2:**
+
+```text
+0a9025f72493da059a26db3acb0e2c42
+```
+
+This demonstrates how directory enumeration can reveal hidden web resources containing sensitive challenge information.
+
+
+<img width="865" height="467" alt="image" src="https://github.com/user-attachments/assets/3145366f-354a-4609-8792-dfc157e47dc3" />
 
