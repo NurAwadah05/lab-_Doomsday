@@ -510,3 +510,107 @@ Used `strings` with the `-el` option to extract readable UTF-16LE text.
 
 <img width="932" height="325" alt="image" src="https://github.com/user-attachments/assets/5221913a-ae10-4b82-87bc-131b638bf5df" />
 
+## Step 22: Nick Directory Enumeration
+
+After completing the staff blog investigation, I continued directory enumeration and discovered the `/nick/` directory on the target web server.
+
+**URL:**
+`http://192.168.56.110/nick/`
+
+**Finding:**
+- Accessed the Nick directory using Firefox.
+- Discovered the `nick.pcap` packet capture file.
+- Downloaded the file for further network traffic analysis.
+
+**Observation:**
+
+The PCAP file may contain useful information about network communications related to Nick. Further analysis will be performed to identify additional clues and Flag 4.
+
+**Downloaded File:**
+`nick.pcap`
+
+<img width="382" height="188" alt="image" src="https://github.com/user-attachments/assets/a7aded3a-4281-4ecd-a262-6cb14153f37c" />
+
+## Step 23: Identify Nick's Packet Capture
+
+Located a packet capture file in the Downloads directory.
+
+**File:** `nick.pcap`
+
+**Command:**
+`file nick.pcap`
+
+**Result:**
+PCAP capture file, version 2.4, Ethernet format.
+
+
+<img width="951" height="230" alt="image" src="https://github.com/user-attachments/assets/9432b0a1-01c0-4c7f-8740-76c1e1e4bb36" />
+
+
+## Step 24: FTP Traffic Analysis
+
+Used Wireshark's Follow TCP Stream feature to inspect FTP communication.
+
+**Important Findings:**
+- Successful FTP login.
+- Directory listing request.
+- File transfer request: `RETR new_identity`.
+
+## Step 25: FTP Login
+
+Connected to the target FTP server.
+
+**Command:**
+`ftp 192.168.56.110`
+
+**Credentials:**
+- Username: `creed`
+- Password: `creed223`
+
+Successfully logged in to the FTP server.
+
+<img width="325" height="202" alt="Screenshot 2026-12-31 101433" src="https://github.com/user-attachments/assets/fdd496c0-cc0e-486b-8f46-e7af7186685e" />
+
+## Step 26: FTP Directory Enumeration
+
+Listed the FTP directory contents.
+
+**Command:**
+`ls -la`
+
+**Discovered Files:**
+- `archive.zip`
+- `reminder.txt`
+  
+<img width="592" height="403" alt="Screenshot 2026-12-31 101527" src="https://github.com/user-attachments/assets/c4b70b19-cd44-4c3b-a332-8a7727a59b44" />
+
+## Step 27: Download FTP Files
+
+Downloaded both files from the FTP server.
+
+**Commands:**
+- `get archive.zip`
+- `get reminder.txt`
+
+Both files were successfully downloaded to the Kali Downloads directory.
+
+<img width="948" height="120" alt="Screenshot 2026-12-31 101613" src="https://github.com/user-attachments/assets/70cb9d87-7465-41b0-bbae-4053303bd8a8" />
+
+<img width="942" height="136" alt="Screenshot 2026-12-31 101628" src="https://github.com/user-attachments/assets/931e2d2c-bddb-4ecb-bc60-76bd2ef6e97b" />
+
+## Step 28: Read reminder.txt and Discover Flag 4
+
+Read the reminder file.
+
+**Command:**
+`cat reminder.txt`
+
+**Findings:**
+- Discovered a password hint for `archive.zip`.
+- The hint mentioned Michael laughing and Pam being offended.
+- Successfully discovered Flag 4.
+
+**Flag 4:**
+`4955cbee5a6a5a48ce79624932bd1374`
+
+<img width="953" height="120" alt="Screenshot 2026-12-31 101844" src="https://github.com/user-attachments/assets/7a4f80b0-078e-499f-a78a-ba0de7b386b8" />
